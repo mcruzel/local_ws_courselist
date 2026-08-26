@@ -168,6 +168,25 @@ final class get_courses_test extends \externallib_advanced_testcase {
     }
 
     /**
+     * Out of range paging values are clamped instead of crashing the service.
+     */
+    public function test_execute_clamps_out_of_range_paging(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $this->getDataGenerator()->create_course();
+
+        // A page number large enough to overflow page * perpage must not raise a TypeError.
+        $result = $this->call_service(PHP_INT_MAX, tools::MAX_PERPAGE);
+        $this->assertSame([], $result['courses']);
+        $this->assertSame(1, $result['total']);
+
+        // Negative values fall back to the first page and to the maximum page size.
+        $result = $this->call_service(-5, -10);
+        $this->assertCount(1, $result['courses']);
+    }
+
+    /**
      * Course names are passed through format_string, so raw markup never reaches the client.
      */
     public function test_execute_formats_course_names(): void {

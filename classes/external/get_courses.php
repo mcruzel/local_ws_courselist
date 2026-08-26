@@ -80,8 +80,9 @@ class get_courses extends external_api {
 
         self::validate_context(context_system::instance());
 
-        $page = max(0, $page);
         $perpage = $perpage > 0 ? min($perpage, tools::MAX_PERPAGE) : tools::MAX_PERPAGE;
+        // Clamp the page so that page * perpage can never overflow into a float.
+        $page = min(max(0, $page), intdiv(PHP_INT_MAX, $perpage));
 
         $courses = [];
         foreach (tools::get_visible_courses($page * $perpage, $perpage) as $course) {
